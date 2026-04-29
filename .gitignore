@@ -1,0 +1,6 @@
+/dist/
+/bin/
+/ibrowse-mcp
+*.test
+*.out
+.DS_Store
