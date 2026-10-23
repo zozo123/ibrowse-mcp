@@ -2,6 +2,8 @@
 
 Attach-only browser MCP server for Codex CLI, Claude Code, and any other MCP-aware agent.
 
+> Status: early release v0.0.1 (April 2026); read-only browser tools only.
+
 `ibrowse-mcp` connects to an **already-running Chrome / Chromium** via the Chrome DevTools Protocol on `--remote-debugging-port`. It never spawns its own browser. The agent inherits your real session — cookies, login, extensions, the page you're staring at right now — and the tools are designed to keep results small enough to stay inside the agent's context window.
 
 It also records sessions as a portable JSONL timeline so you can save, grep, and replay debugging sessions with the same `jq` muscle you use for process traces.
@@ -89,13 +91,11 @@ timeline_stop
 
 ## JSONL timeline shape
 
-Each line is one CDP event:
+Each line is one CDP event with `ts`, `kind`, `target` and `data` fields, so `jq` filters stay simple:
 
 ```json
 {"ts":"2026-04-29T10:31:22.518Z","kind":"network.responseReceived","target":"<id>","data":{ … raw CDP payload … }}
 ```
-
-The shape mirrors process-trace timelines (e.g. `ibguard`'s) so existing `jq` filters transfer.
 
 ## Token discipline
 
@@ -109,13 +109,13 @@ Every tool result is run through an 8 KiB response budget. Large outputs are rep
 ## Threat model
 
 - `ibrowse-mcp` can read everything visible to the page you attach to (DOM, network, cookies via API endpoints, etc).
-- v0.1 ships **no state-mutating tools**. `js_evaluate`, `tab_navigate`, `click`, `type` are explicitly out of scope. When they land in v0.2 they will require an explicit `approve: true` argument and every invocation will be logged to the active timeline.
+- v0.0.x ships **no state-mutating tools**. `js_evaluate`, `tab_navigate`, `click`, `type` are explicitly out of scope. If they land in a later release, they will require an explicit `approve: true` argument and every invocation will be logged to the active timeline.
 - Use a dedicated profile (`--user-data-dir=$HOME/.chrome-debug`). Don't attach to a Chrome that holds banking sessions or production credentials.
 - The CDP port is unauthenticated. Bind to `127.0.0.1` (the default); never expose it to a network.
 
-## Out of scope for v0.1
+## Out of scope for v0.0.x
 
-- `js_evaluate` (built but disabled), `tab_navigate`, `click`, `type` — all gated when added.
+- `js_evaluate`, `tab_navigate`, `click`, `type` — all gated when added.
 - DOM mutation observer in the timeline.
 - `Coverage` / `Performance` CDP domains.
 - HTTP/SSE transport (stdio only).

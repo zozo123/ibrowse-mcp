@@ -5,8 +5,8 @@ package events
 
 import "encoding/json"
 
-// Event is one line of a recorded session timeline. The shape mirrors
-// ibguard's process timeline so jq filters transfer.
+// Event is one line of a recorded session timeline: one CDP event with ts,
+// kind, target and data fields, so jq filters stay simple.
 type Event struct {
 	TS     string          `json:"ts"`             // RFC3339Nano
 	Kind   string          `json:"kind"`           // dotted, e.g. "network.responseReceived"
